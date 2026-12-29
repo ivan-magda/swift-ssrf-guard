@@ -1,4 +1,3 @@
-import Foundation
 import SSRFGuard
 import Testing
 
@@ -60,7 +59,6 @@ import Testing
 
     // when / then
     #expect(Self.classifier.isAllowed(address) == false, "\(text) must be refused")
-    #expect(Self.classifier.classify(address) != .allowed, "\(text) must not be allowed")
   }
 
   @Test(arguments: publicAddresses)
@@ -70,24 +68,20 @@ import Testing
 
     // when / then
     #expect(Self.classifier.isAllowed(address), "\(text) must be allowed")
-    #expect(Self.classifier.classify(address) == .allowed, "\(text) must classify as allowed")
   }
 
-  @Test func reportsTheMatchedRangeForABlockedAddress() throws {
+  @Test(arguments: [
+    ("10.0.0.1", "10.0.0.0/8"),
+    ("::ffff:192.168.0.1", "192.168.0.0/16"),
+    ("64:ff9b::a9fe:a9fe", "169.254.0.0/16"),
+    ("::127.0.0.1", "127.0.0.0/8")
+  ])
+  func reportsTheMatchingIPv4Range(_ text: String, range: String) throws {
     // given
-    let address = try #require(ResolvedAddress.parse("10.0.0.1"))
-    let expectedRange = try #require(CIDR.parse("10.0.0.0/8"))
+    let address = try #require(ResolvedAddress.parse(text))
+    let expectedRange = try #require(CIDR.parse(range))
 
     // when / then
-    #expect(Self.classifier.classify(address) == .blocked(.matchedRange(expectedRange)))
-  }
-
-  @Test func unwrapsMappedIPv6ToTheEmbeddedV4RangeBeforeReporting() throws {
-    // given — a private v4 wrapped in IPv4-mapped IPv6
-    let address = try #require(ResolvedAddress.parse("::ffff:192.168.0.1"))
-    let expectedRange = try #require(CIDR.parse("192.168.0.0/16"))
-
-    // when / then — the reported range is the embedded v4 block, not a v6 block
     #expect(Self.classifier.classify(address) == .blocked(.matchedRange(expectedRange)))
   }
 
@@ -107,7 +101,7 @@ import Testing
     let address = try #require(ResolvedAddress.parse("93.184.216.34"))
 
     // when / then — strict alone allows it; the added range refuses it
-    #expect(EgressClassifier().isAllowed(address))
+    #expect(Self.classifier.classify(address) == .allowed)
     #expect(classifier.classify(address) == .blocked(.matchedRange(corporate)))
   }
 }

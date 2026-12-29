@@ -61,15 +61,16 @@ address.
 
 ### Testing
 
-Tests use Apple's `Testing` framework in two tiers:
+Tests use Apple's `Testing` framework in two tiers.
 
-- **Deterministic (default):** the classifier, policy, and value types over pinned fixtures, plus
-  the resolver seam driven by a scripted `AddressResolving`. These run anywhere the package builds
-  and never touch the network.
-- **Live (opt-in via `SSRFGUARD_LIVE_TESTS=1`):** resolves a real public host and asserts it
-  classifies as allowed.
+- **Deterministic tests (default)** run offline. They exercise the classifier, policy, and value
+  types with pinned fixtures and `SystemAddressResolver` with an IPv4 literal and `localhost`.
+- **Live tests** run with `SSRFGUARD_LIVE_TESTS=1` and check that a real public hostname resolves
+  to allowed addresses.
 
-Shared test doubles live in `TestHelpers.swift`.
+Add a test when it catches a distinct regression through a public API. For another input to the
+same rule, prefer a parameterized case with an independent expected result. Use a test double
+only to drive a real consumer.
 
 ## Code Style
 
